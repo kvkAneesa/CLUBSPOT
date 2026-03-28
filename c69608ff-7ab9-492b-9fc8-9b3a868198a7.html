@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClubSpot — Student Club Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4ECDC4;
+    --primary-light: #E8FAF9;
+    --secondary: #FFB347;
+    --secondary-light: #FFF4E0;
+    --accent: #FF6B6B;
+    --accent-light: #FFE8E8;
+    --purple: #A78BFA;
+    --purple-light: #F0EAFF;
+    --green: #6BCB77;
+    --green-light: #E8F9EA;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --text: #1A2332;
+    --text-muted: #6B7A8D;
+    --text-light: #A0AABB;
+    --border: rgba(0,0,0,0.08);
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+    --radius: 20px;
+    --radius-sm: 12px;
+    --radius-xs: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 80px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0;
+    gap: 8px;
+    z-index: 100;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.04);
+  }
+
+  .sidebar-logo {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--primary), #26B5AA);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    font-size: 22px;
+    box-shadow: 0 4px 16px rgba(78,205,196,0.35);
+  }
+
+  .nav-item {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: var(--bg); color: var(--text); }
+  .nav-item.active { background: var(--primary-light); color: var(--primary); }
+
+  .nav-item .tooltip {
+    position: absolute;
+    left: 64px;
+    background: var(--text);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .nav-item:hover .tooltip { opacity: 1; }
+
+  .sidebar-spacer { flex: 1; }
+
+  /* MAIN LAYOUT */
+  .main {
+    margin-left: 80px;
+    min-height: 100vh;
+  }
+
+  /* TOPBAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+  }
+
+  .topbar-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .topbar-title span { color: var(--primary); }
+
+  .topbar-search {
+    flex: 1;
+    max-width: 400px;
+    margin-left: auto;
+    position: relative;
+  }
+
+  .topbar-search input {
+    width: 100%;
+    padding: 10px 16px 10px 40px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .topbar-search input:focus { border-color: var(--primary); }
+
+  .topbar-search::before {
+    content: '🔍';
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .currency-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .currency-pill.gems { color: var(--primary); }
+  .currency-pill.coins { color: var(--secondary); }
+
+  .avatar-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), #7C3AED);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    border: 3px solid var(--purple-light);
+    box-shadow: 0 2px 12px rgba(167,139,250,0.4);
+  }
+
+  /* CONTENT */
+  .content {
+    padding: 32px;
+    display: none;
+  }
+
+  .content.active { display: block; }
+
+  /* PAGE: DASHBOARD */
+  .greeting-card {
+    background: linear-gradient(135deg, #4ECDC4 0%, #26B5AA 50%, #1E9E96 100%);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    color: white;
+  }
+
+  .greeting-card::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+
+  .greeting-card::after {
+    content: '';
+    position: absolute;
+    right: 60px; bottom: -60px;
+    width: 150px; height: 150px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+
+  .greeting-text h2 {
+    font-family: 'Sora', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .greeting-text p {
+    font-size: 14px;
+    opacity: 0.85;
+  }
+
+  .day-badge {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 12px;
+    display: inline-block;
+  }
+
+  .avatar-display {
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px;
+    border: 3px solid rgba(255,255,255,0.4);
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stat-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-family: 'Sora', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .stat-delta {
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .stat-delta.up { color: var(--green); }
+  .stat-delta.down { color: var(--accent); }
+
+  /* TWO COLUMN LAYOUT */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .section-badge {
+    background: var(--primary);
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 50px;
+    margin-left: 8px;
+  }
+
+  .view-all {
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* CATEGORY PILLS */
+  .category-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .category-pill {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .category-pill:hover, .category-pill.active {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: #0D8880;
+  }
+
+  /* CLUB CARD */
+  .clubs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .club-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1.5px solid var(--border);
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .club-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+    border-color: var(--primary);
+  }
+
+  .club-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .club-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+
+  .club-info h3 {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+
+  .club-info .club-cat {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+  }
+
+  .club-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .club-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .club-members {
+    display: flex;
+    align-items: center;
+    gap: -8px;
+  }
+
+  .member-dot {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--primary);
+    border: 2px solid white;
+    margin-right: -8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: white;
+    font-weight: 700;
+  }
+
+  .member-count {
+    margin-left: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .join-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .join-btn:hover { background: #3BB5AD; transform: scale(1.03); }
+
+  .join-btn.joined {
+    background: var(--green-light);
+    color: var(--green);
+  }
+
+  /* EVENTS PANEL */
+  .events-panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+  }
+
+  .events-panel-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .event-item {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .event-item:hover { background: var(--bg); }
+  .event-item:last-child { border-bottom: none; }
+
+  .event-date-box {
+    width: 44px;
+    height: 50px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .event-date-box .month {
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.7;
+  }
+
+  .event-date-box .day {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .event-details h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .event-details p {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .event-points {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--primary-light);
+    color: #0D8880;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 50px;
+    flex-shrink: 0;
+  }
+
+  /* CHALLENGES */
+  .challenge-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .challenge-card {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .challenge-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+
+  .challenge-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .challenge-info { flex: 1; }
+
+  .challenge-info h4 {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .challenge-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .challenge-progress-bar {
+    height: 5px;
+    background: var(--bg);
+    border-radius: 10px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .challenge-progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: var(--primary);
+  }
+
+  .challenge-reward {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .gem-reward {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 12px; font-weight: 800; color: var(--primary);
+  }
+
+  .coin-reward {
+    display: flex; align-items: center; gap: 3px;
+    font-size: 12px; font-weight: 800; color: var(--secondary);
+  }
+
+  /* LEADERBOARD */
+  .leaderboard-page { max-width: 900px; }
+
+  .podium {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    padding: 32px 0 0;
+  }
+
+  .podium-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .podium-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    border: 3px solid white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  }
+
+  .podium-name {
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .podium-score {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 700;
+    color: var(--primary);
+  }
+
+  .podium-block {
+    width: 100px;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: white;
+    letter-spacing: -1px;
+  }
+
+  .lb-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .lb-item {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 14px 20px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    transition: all 0.2s;
+  }
+
+  .lb-item:hover { border-color: var(--primary); }
+  .lb-item.me { border-color: var(--primary); background: var(--primary-light); }
+
+  .lb-rank {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--text-muted);
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .lb-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+  }
+
+  .lb-name { flex: 1; font-size: 15px; font-weight: 700; }
+  .lb-sub { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+  .lb-score {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 15px; font-weight: 800; color: var(--primary);
+  }
+
+  .lb-trend { font-size: 16px; flex-shrink: 0; }
+
+  /* AVATAR PAGE */
+  .avatar-builder {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 28px;
+  }
+
+  .avatar-preview-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .big-avatar {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple-light), var(--primary-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 70px;
+    border: 4px solid var(--primary);
+    box-shadow: 0 8px 32px rgba(78,205,196,0.25);
+    transition: all 0.3s;
+  }
+
+  .avatar-name-input {
+    text-align: center;
+    font-family: 'Sora', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    width: 100%;
+  }
+
+  .avatar-level {
+    background: var(--primary-light);
+    color: #0D8880;
+    padding: 5px 16px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .avatar-options-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    padding: 24px;
+  }
+
+  .avatar-section-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .avatar-option {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .avatar-option:hover { border-color: var(--primary); }
+  .avatar-option.selected { border-color: var(--primary); background: var(--primary-light); }
+
+  .avatar-option.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .avatar-option .lock-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    font-size: 10px;
+  }
+
+  /* PROFILE */
+  .profile-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+  }
+
+  .profile-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    padding: 28px 20px;
+    text-align: center;
+  }
+
+  .profile-avatar {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--primary));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px;
+    margin: 0 auto 14px;
+    border: 3px solid var(--primary-light);
+    box-shadow: 0 4px 20px rgba(78,205,196,0.25);
+  }
+
+  .profile-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .profile-stat {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+
+  .profile-stat .val {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  .profile-stat .lbl {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .badges-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    justify-content: center;
+  }
+
+  .badge-item {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size-adjust: 0.5;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 68px;
+  }
+
+  .badge-item:hover { background: var(--primary-light); }
+  .badge-item span { font-size: 22px; }
+  .badge-item p { font-size: 10px; font-weight: 700; color: var(--text-muted); text-align: center; }
+
+  /* ACTIVITY FEED */
+  .activity-feed { display: flex; flex-direction: column; gap: 10px; }
+
+  .activity-item {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .activity-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .activity-text { flex: 1; }
+  .activity-text h4 { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .activity-text p { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+  .activity-pts {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  /* NOTIFICATION */
+  .notif-dot {
+    position: absolute;
+    top: 8px; right: 8px;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 2px solid white;
+  }
+
+  /* PAGE HEADERS */
+  .page-header { margin-bottom: 28px; }
+  .page-header h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .page-header p { font-size: 14px; color: var(--text-muted); font-weight: 600; }
+
+  /* CARD BASE */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    padding: 20px;
+  }
+
+  /* AUDIO WAVEFORM */
+  .waveform {
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .wave-bars {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 40px;
+  }
+
+  .wave-bar {
+    flex: 1;
+    background: var(--primary);
+    border-radius: 2px;
+    opacity: 0.6;
+    animation: wave 1.2s ease-in-out infinite;
+  }
+
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1); }
+  }
+
+  .wave-btn {
+    width: 44px; height: 44px;
+    background: var(--primary);
+    border-radius: 50%;
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(78,205,196,0.4);
+  }
+
+  /* CHART BAR */
+  .mini-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    height: 80px;
+    margin-top: 8px;
+  }
+
+  .chart-bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .chart-bar {
+    width: 100%;
+    background: var(--primary);
+    border-radius: 4px 4px 0 0;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+
+  .chart-bar:hover { opacity: 1; }
+
+  .chart-label {
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  /* COLOR HELPERS */
+  .bg-teal { background: var(--primary-light); color: var(--primary); }
+  .bg-yellow { background: var(--secondary-light); color: #C97A00; }
+  .bg-red { background: var(--accent-light); color: var(--accent); }
+  .bg-purple { background: var(--purple-light); color: var(--purple); }
+  .bg-green { background: var(--green-light); color: #3A8A42; }
+
+  /* NOTIFICATION PANEL */
+  .notif-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .notif-item {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: all 0.2s;
+  }
+
+  .notif-item.unread { border-color: var(--primary); background: var(--primary-light); }
+
+  .notif-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .notif-content h4 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+  .notif-content p { font-size: 13px; color: var(--text-muted); font-weight: 600; line-height: 1.5; }
+  .notif-time { font-size: 11px; color: var(--text-light); font-weight: 700; margin-top: 4px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .avatar-builder { grid-template-columns: 1fr; }
+    .profile-layout { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 700px) {
+    .sidebar { width: 60px; }
+    .main { margin-left: 60px; }
+    .content { padding: 20px; }
+    .topbar { padding: 12px 20px; }
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 480px;
+    width: 90%;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .modal-title {
+    font-family: 'Sora', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+  }
+
+  .modal-close:hover { background: var(--accent-light); color: var(--accent); }
+
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary:hover { background: #3BB5AD; transform: scale(1.02); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* SCORE CHART */
+  .score-ring {
+    position: relative;
+    width: 100px;
+    height: 100px;
+  }
+
+  .score-ring svg {
+    transform: rotate(-90deg);
+  }
+
+  .score-ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-ring-label .pct {
+    font-size: 22px;
+    font-weight: 900;
+    font-family: 'Sora', sans-serif;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .score-ring-label .lbl {
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  /* TAG */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 50px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">🎓</div>
+
+  <a class="nav-item active" onclick="showPage('dashboard')">
+    🏠<span class="tooltip">Dashboard</span>
+  </a>
+  <a class="nav-item" onclick="showPage('clubs')">
+    🏫<span class="tooltip">Clubs</span>
+  </a>
+  <a class="nav-item" onclick="showPage('events')">
+    📅<span class="tooltip">Events</span>
+  </a>
+  <a class="nav-item" onclick="showPage('leaderboard')">
+    🏆<span class="tooltip">Leaderboard</span>
+  </a>
+  <a class="nav-item" onclick="showPage('avatar')">
+    🤖<span class="tooltip">My Avatar</span>
+  </a>
+  <a class="nav-item" onclick="showPage('profile')">
+    👤<span class="tooltip">Profile</span>
+  </a>
+  <div class="sidebar-spacer"></div>
+  <a class="nav-item" onclick="showPage('notifications')" style="position:relative;">
+    🔔<span class="tooltip">Notifications</span>
+    <span class="notif-dot"></span>
+  </a>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title">Club<span>Spot</span></div>
+    <div class="topbar-search">
+      <input type="text" placeholder="Search clubs, events, students…" />
+    </div>
+    <div class="topbar-actions">
+      <div class="currency-pill gems">💎 144</div>
+      <div class="currency-pill coins">🪙 2,321</div>
+      <div class="avatar-btn" onclick="showPage('avatar')">🤖</div>
+    </div>
+  </div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="content active" id="page-dashboard">
+    <!-- Greeting -->
+    <div class="greeting-card">
+      <div class="greeting-text">
+        <h2>Hey, Alex! 👋</h2>
+        <p>You're on a <strong>23-day</strong> engagement streak — keep it up!</p>
+        <div class="day-badge">🔥 Day 23 Streak</div>
+      </div>
+      <div>
+        <div class="waveform" style="background:rgba(255,255,255,0.15); margin:0; padding:12px 16px; border-radius:12px;">
+          <div class="wave-bars" style="height:30px;">
+            <div class="wave-bar" style="animation-delay:0s; background:white; height:40%;"></div>
+            <div class="wave-bar" style="animation-delay:0.1s; background:white; height:70%;"></div>
+            <div class="wave-bar" style="animation-delay:0.2s; background:white; height:55%;"></div>
+            <div class="wave-bar" style="animation-delay:0.3s; background:white; height:90%;"></div>
+            <div class="wave-bar" style="animation-delay:0.4s; background:white; height:45%;"></div>
+            <div class="wave-bar" style="animation-delay:0.5s; background:white; height:80%;"></div>
+            <div class="wave-bar" style="animation-delay:0.6s; background:white; height:60%;"></div>
+            <div class="wave-bar" style="animation-delay:0.7s; background:white; height:35%;"></div>
+            <div class="wave-bar" style="animation-delay:0.8s; background:white; height:75%;"></div>
+            <div class="wave-bar" style="animation-delay:0.9s; background:white; height:50%;"></div>
+            <div class="wave-bar" style="animation-delay:1s; background:white; height:85%;"></div>
+            <div class="wave-bar" style="animation-delay:0.15s; background:white; height:65%;"></div>
+          </div>
+          <button class="wave-btn" style="background:rgba(255,255,255,0.3);">🎙️</button>
+        </div>
+        <p style="color:rgba(255,255,255,0.7);font-size:11px;margin-top:6px;text-align:center;font-weight:700;">Daily Campus Insight</p>
+      </div>
+      <div class="avatar-display">🤖</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon bg-teal">💎</div>
+        <div class="stat-value" style="color:var(--primary)">2,845</div>
+        <div class="stat-label">Total Gems</div>
+        <div class="stat-delta up">▲ +145 this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon bg-yellow">📅</div>
+        <div class="stat-value" style="color:var(--secondary)">18</div>
+        <div class="stat-label">Events Attended</div>
+        <div class="stat-delta up">▲ +3 this month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon bg-purple">🏫</div>
+        <div class="stat-value" style="color:var(--purple)">4</div>
+        <div class="stat-label">Clubs Joined</div>
+        <div class="stat-delta up">▲ +1 new</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon bg-red">🏆</div>
+        <div class="stat-value" style="color:var(--accent)">#7</div>
+        <div class="stat-label">Leaderboard Rank</div>
+        <div class="stat-delta up">▲ Up 2 spots</div>
+      </div>
+    </div>
+
+    <!-- Two col: Activity + Challenges -->
+    <div class="two-col">
+      <!-- Left: Activity chart + upcoming -->
+      <div>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="section-header">
+            <div class="section-title">Participation Score</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="tag bg-green">▲ 2.3%</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:24px;">
+            <div class="score-ring">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#E0F7F5" stroke-width="12"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--primary)" stroke-width="12" stroke-dasharray="251.3" stroke-dashoffset="62.8" stroke-linecap="round"/>
+              </svg>
+              <div class="score-ring-label">
+                <div class="pct">78%</div>
+                <div class="lbl">Complete</div>
+              </div>
+            </div>
+            <div style="flex:1;">
+              <div class="mini-chart">
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:50%"></div><div class="chart-label">Sep</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:65%"></div><div class="chart-label">Oct</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:45%"></div><div class="chart-label">Nov</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:80%"></div><div class="chart-label">Dec</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:70%"></div><div class="chart-label">Jan</div></div>
+                <div class="chart-bar-wrap"><div class="chart-bar" style="height:90%;opacity:1;"></div><div class="chart-label">Feb</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming Events -->
+        <div class="events-panel">
+          <div class="events-panel-header">
+            <div class="section-header" style="margin-bottom:0;">
+              <div class="section-title">Upcoming Events <span class="section-badge">5</span></div>
+              <a class="view-all" onclick="showPage('events')">View all →</a>
+            </div>
+          </div>
+          <div class="event-item">
+            <div class="event-date-box bg-teal" style="color:#0D8880;">
+              <div class="month">APR</div>
+              <div class="day">03</div>
+            </div>
+            <div class="event-details">
+              <h4>Hackathon 2026</h4>
+              <p>Tech Club · 2:00 PM · Main Hall</p>
+            </div>
+            <div class="event-points">💎 +300</div>
+          </div>
+          <div class="event-item">
+            <div class="event-date-box bg-yellow" style="color:#C97A00;">
+              <div class="month">APR</div>
+              <div class="day">07</div>
+            </div>
+            <div class="event-details">
+              <h4>Cultural Night 2026</h4>
+              <p>Cultural Club · 6:00 PM · Auditorium</p>
+            </div>
+            <div class="event-points">💎 +200</div>
+          </div>
+          <div class="event-item">
+            <div class="event-date-box bg-purple" style="color:var(--purple);">
+              <div class="month">APR</div>
+              <div class="day">12</div>
+            </div>
+            <div class="event-details">
+              <h4>Debate Championship</h4>
+              <p>Literary Club · 10:00 AM · Room 204</p>
+            </div>
+            <div class="event-points">💎 +150</div>
+          </div>
+          <div class="event-item">
+            <div class="event-date-box bg-red" style="color:var(--accent);">
+              <div class="month">APR</div>
+              <div class="day">15</div>
+            </div>
+            <div class="event-details">
+              <h4>Inter-College Cricket</h4>
+              <p>Sports Club · 9:00 AM · Ground</p>
+            </div>
+            <div class="event-points">💎 +250</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Challenges -->
+      <div>
+        <div class="section-header">
+          <div class="section-title">Challenges <span class="section-badge">12</span></div>
+          <a class="view-all">View all →</a>
+        </div>
+        <div class="challenge-list">
+          <div class="challenge-card">
+            <div class="challenge-icon bg-yellow">🏆</div>
+            <div class="challenge-info">
+              <h4>Day 10/32 Challenge</h4>
+              <p>Daily streak challenge</p>
+              <div class="challenge-progress-bar">
+                <div class="challenge-progress-fill" style="width:31%;background:var(--secondary);"></div>
+              </div>
+            </div>
+            <div class="challenge-reward">
+              <div class="gem-reward">💎 +5</div>
+              <div class="coin-reward">🪙 +200</div>
+            </div>
+          </div>
+          <div class="challenge-card">
+            <div class="challenge-icon bg-teal">🎯</div>
+            <div class="challenge-info">
+              <h4>Mastery Marathon</h4>
+              <p>Extra challenge</p>
+              <div class="challenge-progress-bar">
+                <div class="challenge-progress-fill" style="width:55%;"></div>
+              </div>
+            </div>
+            <div class="challenge-reward">
+              <div class="gem-reward">💎 +300</div>
+            </div>
+          </div>
+          <div class="challenge-card">
+            <div class="challenge-icon bg-purple">🧠</div>
+            <div class="challenge-info">
+              <h4>Deep Focus</h4>
+              <p>Extra challenge</p>
+              <div class="challenge-progress-bar">
+                <div class="challenge-progress-fill" style="width:80%;background:var(--purple);"></div>
+              </div>
+            </div>
+            <div class="challenge-reward">
+              <div class="gem-reward">💎 +250</div>
+            </div>
+          </div>
+          <div class="challenge-card">
+            <div class="challenge-icon bg-green">🌟</div>
+            <div class="challenge-info">
+              <h4>Club Ambassador</h4>
+              <p>Recruit 5 members</p>
+              <div class="challenge-progress-bar">
+                <div class="challenge-progress-fill" style="width:40%;background:var(--green);"></div>
+              </div>
+            </div>
+            <div class="challenge-reward">
+              <div class="gem-reward">💎 +500</div>
+              <div class="coin-reward">🪙 +1000</div>
+            </div>
+          </div>
+          <div class="challenge-card">
+            <div class="challenge-icon bg-red">⚡</div>
+            <div class="challenge-info">
+              <h4>Speed Round</h4>
+              <p>Attend 3 events this week</p>
+              <div class="challenge-progress-bar">
+                <div class="challenge-progress-fill" style="width:66%;background:var(--accent);"></div>
+              </div>
+            </div>
+            <div class="challenge-reward">
+              <div class="gem-reward">💎 +150</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category + Featured -->
+    <div class="section-header">
+      <div class="section-title">Select Category <span class="section-badge">34</span></div>
+      <a class="view-all" onclick="showPage('clubs')">View all →</a>
+    </div>
+    <div class="category-grid">
+      <div class="category-pill active">⚙️ Technical</div>
+      <div class="category-pill">🎭 Cultural</div>
+      <div class="category-pill">⚽ Sports</div>
+      <div class="category-pill">📚 Literary</div>
+      <div class="category-pill">🎨 Arts</div>
+      <div class="category-pill">🔬 Science</div>
+    </div>
+
+    <!-- Featured Club Card -->
+    <div class="card" style="background:linear-gradient(135deg,#1A2332,#2D3F55); color:white; display:flex; align-items:center; gap:24px; padding:28px;">
+      <div>
+        <div class="tag" style="background:rgba(78,205,196,0.3);color:var(--primary);margin-bottom:10px;">🧠 Mind Unlocked</div>
+        <h2 style="font-family:'Sora',sans-serif;font-size:28px;font-weight:800;margin-bottom:8px;">The Human<br>Mind Club</h2>
+        <p style="font-size:13px;opacity:0.7;margin-bottom:16px;">A deep dive into thoughts, emotions, and behaviour</p>
+        <div style="display:flex;gap:12px;">
+          <span style="background:rgba(255,255,255,0.12);border-radius:50px;padding:5px 14px;font-size:12px;font-weight:700;">💎 +5</span>
+          <span style="background:rgba(255,255,255,0.12);border-radius:50px;padding:5px 14px;font-size:12px;font-weight:700;">🪙 +145</span>
+          <span style="background:rgba(255,183,71,0.2);color:var(--secondary);border-radius:50px;padding:5px 14px;font-size:12px;font-weight:700;">🔥 Hot</span>
+        </div>
+      </div>
+      <div style="font-size:100px;line-height:1;margin-left:auto;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.3));">🤖</div>
+    </div>
+  </div>
+
+  <!-- ===== CLUBS PAGE ===== -->
+  <div class="content" id="page-clubs">
+    <div class="page-header">
+      <h1>🏫 Student Clubs</h1>
+      <p>Discover and join clubs that match your interests</p>
+    </div>
+    <div class="category-grid" style="margin-bottom:24px;">
+      <div class="category-pill active" onclick="filterClubs(this,'all')">🌐 All Clubs</div>
+      <div class="category-pill" onclick="filterClubs(this,'technical')">⚙️ Technical</div>
+      <div class="category-pill" onclick="filterClubs(this,'cultural')">🎭 Cultural</div>
+      <div class="category-pill" onclick="filterClubs(this,'sports')">⚽ Sports</div>
+      <div class="category-pill" onclick="filterClubs(this,'literary')">📚 Literary</div>
+    </div>
+    <div class="clubs-grid" id="clubs-grid">
+      <!-- Clubs injected by JS -->
+    </div>
+  </div>
+
+  <!-- ===== EVENTS PAGE ===== -->
+  <div class="content" id="page-events">
+    <div class="page-header">
+      <h1>📅 Events</h1>
+      <p>Track upcoming and past campus events</p>
+    </div>
+    <div class="category-grid" style="margin-bottom:24px;">
+      <div class="category-pill active">All Events</div>
+      <div class="category-pill">Upcoming</div>
+      <div class="category-pill">Past</div>
+      <div class="category-pill">My Events</div>
+    </div>
+    <div id="events-list" style="display:flex;flex-direction:column;gap:14px;"></div>
+  </div>
+
+  <!-- ===== LEADERBOARD ===== -->
+  <div class="content" id="page-leaderboard">
+    <div class="page-header">
+      <h1>🏆 Leaderboard</h1>
+      <p>See how you rank among your peers</p>
+    </div>
+    <div class="leaderboard-page">
+      <!-- Podium -->
+      <div class="podium">
+        <!-- #2 -->
+        <div class="podium-item">
+          <div class="podium-avatar" style="background:linear-gradient(135deg,#FFB347,#FF8C00);">😎</div>
+          <div class="podium-name">Jack Nicklson</div>
+          <div class="podium-score">💎 48,105</div>
+          <div class="podium-block" style="height:90px;background:var(--secondary);">#2</div>
+        </div>
+        <!-- #1 -->
+        <div class="podium-item">
+          <div style="font-size:28px;margin-bottom:-4px;">👑</div>
+          <div class="podium-avatar" style="background:linear-gradient(135deg,var(--primary),#1E9E96);width:80px;height:80px;font-size:38px;">🤖</div>
+          <div class="podium-name" style="font-size:15px;">Brody Bellson</div>
+          <div class="podium-score" style="font-size:14px;">💎 65,322</div>
+          <div class="podium-block" style="height:120px;background:var(--green);font-size:26px;">#1</div>
+        </div>
+        <!-- #3 -->
+        <div class="podium-item">
+          <div class="podium-avatar" style="background:linear-gradient(135deg,#FF6B6B,#CC4040);">🧑</div>
+          <div class="podium-name">Timothy Bell</div>
+          <div class="podium-score">💎 21,780</div>
+          <div class="podium-block" style="height:70px;background:var(--accent);">#3</div>
+        </div>
+      </div>
+      <!-- List -->
+      <div class="lb-list" id="lb-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== AVATAR BUILDER ===== -->
+  <div class="content" id="page-avatar">
+    <div class="page-header">
+      <h1>🤖 My Avatar</h1>
+      <p>Customize your unique character — unlock items by earning gems!</p>
+    </div>
+    <div class="avatar-builder">
+      <!-- Preview -->
+      <div class="avatar-preview-card">
+        <div class="big-avatar" id="avatar-display">🤖</div>
+        <input class="avatar-name-input" value="Alex Sharma" id="avatar-name" />
+        <div class="avatar-level">⭐ Level 12 — Explorer</div>
+        <div style="display:flex;gap:8px;margin-top:4px;">
+          <div class="currency-pill gems" style="font-size:12px;">💎 144</div>
+          <div class="currency-pill coins" style="font-size:12px;">🪙 2,321</div>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;margin-top:8px;" onclick="saveAvatar()">💾 Save Avatar</button>
+      </div>
+      <!-- Options -->
+      <div class="avatar-options-card">
+        <div class="avatar-section-title">🎭 Avatar Base</div>
+        <div class="avatar-grid">
+          <div class="avatar-option selected" onclick="setAvatar(this,'🤖')">🤖</div>
+          <div class="avatar-option" onclick="setAvatar(this,'👩‍🎓')">👩‍🎓</div>
+          <div class="avatar-option" onclick="setAvatar(this,'👨‍🎓')">👨‍🎓</div>
+          <div class="avatar-option" onclick="setAvatar(this,'🧑‍💻')">🧑‍💻</div>
+          <div class="avatar-option locked">🥷<span class="lock-badge">🔒</span></div>
+        </div>
+        <div class="avatar-section-title">💇 Hair Style</div>
+        <div class="avatar-grid">
+          <div class="avatar-option selected" onclick="selectOpt(this)">👱</div>
+          <div class="avatar-option" onclick="selectOpt(this)">👩‍🦰</div>
+          <div class="avatar-option" onclick="selectOpt(this)">👩‍🦳</div>
+          <div class="avatar-option" onclick="selectOpt(this)">👩‍🦱</div>
+          <div class="avatar-option locked">🎩<span class="lock-badge">🔒</span></div>
+        </div>
+        <div class="avatar-section-title">👕 Outfit</div>
+        <div class="avatar-grid">
+          <div class="avatar-option selected" onclick="selectOpt(this)">👕</div>
+          <div class="avatar-option" onclick="selectOpt(this)">👔</div>
+          <div class="avatar-option" onclick="selectOpt(this)">🥼</div>
+          <div class="avatar-option locked">🦺<span class="lock-badge">🔒</span></div>
+          <div class="avatar-option locked">🎓<span class="lock-badge">🔒</span></div>
+        </div>
+        <div class="avatar-section-title">💍 Accessories</div>
+        <div class="avatar-grid">
+          <div class="avatar-option selected" onclick="selectOpt(this)">🕶️</div>
+          <div class="avatar-option" onclick="selectOpt(this)">⌚</div>
+          <div class="avatar-option" onclick="selectOpt(this)">🎒</div>
+          <div class="avatar-option locked">👑<span class="lock-badge">🔒</span></div>
+          <div class="avatar-option locked">🏅<span class="lock-badge">🔒</span></div>
+        </div>
+        <div style="background:var(--primary-light);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-top:4px;">
+          <span style="font-size:22px;">🔓</span>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#0D8880;">Unlock Premium Items</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Earn more gems by attending events & completing challenges</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE ===== -->
+  <div class="content" id="page-profile">
+    <div class="page-header">
+      <h1>👤 My Profile</h1>
+      <p>Track your progress and achievements</p>
+    </div>
+    <div class="profile-layout">
+      <!-- Left: card -->
+      <div>
+        <div class="profile-card" style="margin-bottom:16px;">
+          <div class="profile-avatar">🤖</div>
+          <div style="font-family:'Sora',sans-serif;font-size:20px;font-weight:800;">Alex Sharma</div>
+          <div style="font-size:13px;color:var(--text-muted);font-weight:600;margin-top:2px;">Computer Science · 2nd Year</div>
+          <div class="avatar-level" style="margin-top:10px;">⭐ Level 12 Explorer</div>
+          <div class="profile-stats">
+            <div class="profile-stat"><div class="val">18</div><div class="lbl">Events</div></div>
+            <div class="profile-stat"><div class="val">4</div><div class="lbl">Clubs</div></div>
+            <div class="profile-stat"><div class="val">#7</div><div class="lbl">Rank</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title" style="margin-bottom:14px;">🏅 Achievement Badges</div>
+          <div class="badges-grid">
+            <div class="badge-item"><span>🎯</span><p>Sharpshooter</p></div>
+            <div class="badge-item"><span>🔥</span><p>On Fire</p></div>
+            <div class="badge-item"><span>🏆</span><p>Top 10</p></div>
+            <div class="badge-item"><span>⚡</span><p>Speed Run</p></div>
+            <div class="badge-item"><span>🌟</span><p>Star</p></div>
+            <div class="badge-item"><span>📚</span><p>Bookworm</p></div>
+            <div class="badge-item" style="opacity:0.4;"><span>👑</span><p>Locked</p></div>
+            <div class="badge-item" style="opacity:0.4;"><span>💎</span><p>Locked</p></div>
+          </div>
+        </div>
+      </div>
+      <!-- Right: Activity -->
+      <div>
+        <div class="section-header">
+          <div class="section-title">Recent Activity</div>
+        </div>
+        <div class="activity-feed" id="activity-feed"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NOTIFICATIONS ===== -->
+  <div class="content" id="page-notifications">
+    <div class="page-header">
+      <h1>🔔 Notifications</h1>
+      <p>Stay updated on events and rewards</p>
+    </div>
+    <div class="notif-list" id="notif-list"></div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Event Details</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// DATA
+const clubs = [
+  { id:1, name:'Tech Innovators', cat:'technical', icon:'⚙️', color:'bg-teal', desc:'Build real-world projects using AI, web dev, and cloud technologies.', members:124 },
+  { id:2, name:'Cultural Fusion', cat:'cultural', icon:'🎭', color:'bg-yellow', desc:'Celebrate diversity through dance, music, and performing arts.', members:89 },
+  { id:3, name:'Sports Warriors', cat:'sports', icon:'⚽', color:'bg-red', desc:'Compete in cricket, football, badminton and inter-college sports.', members:210 },
+  { id:4, name:'Literary League', cat:'literary', icon:'📚', color:'bg-purple', desc:'Explore debates, poetry slams, story writing, and public speaking.', members:67 },
+  { id:5, name:'AI & Robotics', cat:'technical', icon:'🤖', color:'bg-teal', desc:'Build robots, train models, and participate in AI competitions.', members:95 },
+  { id:6, name:'Human Mind Club', cat:'literary', icon:'🧠', color:'bg-purple', desc:'A deep dive into thoughts, emotions, behavior, and psychology.', members:52 },
+  { id:7, name:'Art & Design', cat:'cultural', icon:'🎨', color:'bg-yellow', desc:'Graphic design, illustration, photography and creative workshops.', members:78 },
+  { id:8, name:'EcoWarriors', cat:'technical', icon:'🌿', color:'bg-green', desc:'Environment drives, sustainability projects, and green tech.', members:44 },
+];
+
+const events = [
+  { title:'Hackathon 2026', club:'Tech Innovators', date:'Apr 03', time:'2:00 PM', venue:'Main Hall', pts:300, icon:'💻', color:'bg-teal' },
+  { title:'Cultural Night 2026', club:'Cultural Fusion', date:'Apr 07', time:'6:00 PM', venue:'Auditorium', pts:200, icon:'🎭', color:'bg-yellow' },
+  { title:'Debate Championship', club:'Literary League', date:'Apr 12', time:'10:00 AM', venue:'Room 204', pts:150, icon:'🗣️', color:'bg-purple' },
+  { title:'Inter-College Cricket', club:'Sports Warriors', date:'Apr 15', time:'9:00 AM', venue:'Sports Ground', pts:250, icon:'🏏', color:'bg-red' },
+  { title:'AI Workshop', club:'AI & Robotics', date:'Apr 18', time:'3:00 PM', venue:'CS Lab', pts:180, icon:'🤖', color:'bg-teal' },
+  { title:'Poetry Slam', club:'Literary League', date:'Apr 22', time:'5:00 PM', venue:'Library Hall', pts:120, icon:'📝', color:'bg-purple' },
+];
+
+const lbData = [
+  { rank:4, name:'Priya Sharma', score:19231, emoji:'👩', trend:'up' },
+  { rank:5, name:'Ravi Kumar', score:15322, emoji:'👦', trend:'down' },
+  { rank:6, name:'Sneha Patel', score:15101, emoji:'👩‍🦱', trend:'up' },
+  { rank:7, name:'Alex Sharma (You)', score:13899, emoji:'🤖', trend:'up', me:true },
+  { rank:8, name:'Arjun Mehta', score:12400, emoji:'🧑', trend:'down' },
+  { rank:9, name:'Divya Nair', score:11200, emoji:'👩‍🦰', trend:'up' },
+];
+
+const activities = [
+  { icon:'📅', color:'bg-teal', title:'Attended Hackathon Pre-Meet', sub:'Tech Innovators · 2 days ago', pts:'+50' },
+  { icon:'🏆', color:'bg-yellow', title:'Won Debate Round', sub:'Literary League · 4 days ago', pts:'+200' },
+  { icon:'🎭', color:'bg-purple', title:'Joined Cultural Fusion Club', sub:'Cultural Fusion · 1 week ago', pts:'+20' },
+  { icon:'⚡', color:'bg-red', title:'Completed Speed Challenge', sub:'Daily Challenge · 1 week ago', pts:'+150' },
+  { icon:'🌟', color:'bg-green', title:'Earned Star Badge', sub:'Achievement Unlocked · 2 weeks ago', pts:'+500' },
+  { icon:'📚', color:'bg-purple', title:'Attended Literary Workshop', sub:'Literary League · 2 weeks ago', pts:'+80' },
+];
+
+const notifications = [
+  { icon:'📅', color:'bg-teal', title:'Hackathon 2026 Registration Open!', body:'Tech Innovators club has opened registrations for Hackathon 2026. Earn 300 gems!', time:'2 min ago', unread:true },
+  { icon:'💎', color:'bg-yellow', title:'You earned 145 gems this week!', body:'Keep attending events to climb the leaderboard and unlock avatar items.', time:'1 hr ago', unread:true },
+  { icon:'🏆', color:'bg-purple', title:'Leaderboard Update', body:"You moved up 2 spots to #7! You're 1,400 gems away from #6.", time:'3 hrs ago', unread:true },
+  { icon:'🎭', color:'bg-red', title:'Cultural Night Reminder', body:'Cultural Night 2026 is in 10 days. Join Cultural Fusion club to participate!', time:'1 day ago', unread:false },
+  { icon:'🤖', color:'bg-teal', title:'New Club: AI & Robotics', body:'A new club focused on AI and robotics just launched! Be among the first to join.', time:'2 days ago', unread:false },
+  { icon:'🎯', color:'bg-green', title:'Challenge Completed!', body:"You've completed 10 days of the 32-Day Daily Challenge. 22 more to go!", time:'3 days ago', unread:false },
+];
+
+const joinedClubs = new Set([1,4]);
+
+// RENDER CLUBS
+function renderClubs(filter='all') {
+  const grid = document.getElementById('clubs-grid');
+  const filtered = filter==='all' ? clubs : clubs.filter(c=>c.cat===filter);
+  grid.innerHTML = filtered.map(c => `
+    <div class="club-card">
+      <div class="club-card-header">
+        <div class="club-icon ${c.color}" style="font-size:26px;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;">${c.icon}</div>
+        <div class="club-info">
+          <h3>${c.name}</h3>
+          <div class="club-cat">${c.cat}</div>
+        </div>
+      </div>
+      <div class="club-desc">${c.desc}</div>
+      <div class="club-footer">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div style="font-size:18px;">👥</div>
+          <div class="member-count" style="margin-left:0;">${c.members} members</div>
+        </div>
+        <button class="join-btn ${joinedClubs.has(c.id)?'joined':''}" onclick="toggleJoin(this,${c.id})">${joinedClubs.has(c.id)?'✓ Joined':'+ Join'}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterClubs(el, cat) {
+  document.querySelectorAll('.category-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderClubs(cat);
+}
+
+function toggleJoin(btn, id) {
+  if(joinedClubs.has(id)) { joinedClubs.delete(id); btn.textContent='+ Join'; btn.classList.remove('joined'); }
+  else { joinedClubs.add(id); btn.textContent='✓ Joined'; btn.classList.add('joined'); }
+}
+
+// RENDER EVENTS
+function renderEvents() {
+  document.getElementById('events-list').innerHTML = events.map(e => `
+    <div class="club-card" style="display:flex;align-items:center;gap:20px;cursor:pointer;" onclick="openEventModal('${e.title}','${e.club}','${e.date} · ${e.time}','${e.venue}',${e.pts},'${e.icon}')">
+      <div class="event-date-box ${e.color}" style="width:56px;height:64px;border-radius:14px;font-size:28px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${e.icon}</div>
+      <div style="flex:1;">
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">${e.title}</div>
+        <div style="font-size:13px;color:var(--text-muted);font-weight:600;">${e.club} · ${e.date} · ${e.time}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">📍 ${e.venue}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+        <div class="event-points">💎 +${e.pts}</div>
+        <button class="join-btn" onclick="event.stopPropagation();this.textContent='✓ Joined';this.classList.add('joined')">Join Event</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openEventModal(title, club, dateTime, venue, pts, icon) {
+  document.getElementById('modal-title').textContent = icon+' '+title;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="background:var(--bg);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:700;margin-bottom:4px;">Club</div>
+          <div style="font-weight:800;">${club}</div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:700;margin-bottom:4px;">Date & Time</div>
+          <div style="font-weight:800;">${dateTime}</div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);font-weight:700;margin-bottom:4px;">Venue</div>
+          <div style="font-weight:800;">${venue}</div>
+        </div>
+      </div>
+      <div style="background:var(--primary-light);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:28px;">💎</span>
+        <div>
+          <div style="font-size:13px;color:#0D8880;font-weight:700;">Earn ${pts} Gems</div>
+          <div style="font-size:12px;color:var(--text-muted);">Attend this event to earn gems and boost your rank</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:4px;">
+        <button class="btn-primary" style="flex:1;justify-content:center;" onclick="closeModal()">✓ Join Event</button>
+        <button class="btn-secondary" onclick="closeModal()">Maybe Later</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+// RENDER LEADERBOARD
+function renderLeaderboard() {
+  document.getElementById('lb-list').innerHTML = lbData.map(l=>`
+    <div class="lb-item ${l.me?'me':''}">
+      <div class="lb-rank">#${l.rank}</div>
+      <div class="lb-avatar">${l.emoji}</div>
+      <div style="flex:1;">
+        <div class="lb-name">${l.name}</div>
+        <div class="lb-sub">${l.me?'That\'s you! 🎉':'Active student'}</div>
+      </div>
+      <div class="lb-score">💎 ${l.score.toLocaleString()}</div>
+      <div class="lb-trend">${l.trend==='up'?'🟢':'🔴'}</div>
+    </div>
+  `).join('');
+}
+
+// RENDER ACTIVITY
+function renderActivity() {
+  document.getElementById('activity-feed').innerHTML = activities.map(a=>`
+    <div class="activity-item">
+      <div class="activity-icon ${a.color}">${a.icon}</div>
+      <div class="activity-text">
+        <h4>${a.title}</h4>
+        <p>${a.sub}</p>
+      </div>
+      <div class="activity-pts">${a.pts}</div>
+    </div>
+  `).join('');
+}
+
+// RENDER NOTIFICATIONS
+function renderNotifications() {
+  document.getElementById('notif-list').innerHTML = notifications.map(n=>`
+    <div class="notif-item ${n.unread?'unread':''}">
+      <div class="notif-icon ${n.color}">${n.icon}</div>
+      <div class="notif-content">
+        <h4>${n.title}</h4>
+        <p>${n.body}</p>
+        <div class="notif-time">${n.time}</div>
+      </div>
+      ${n.unread?'<div style="width:10px;height:10px;background:var(--primary);border-radius:50%;flex-shrink:0;margin-top:4px;"></div>':''}
+    </div>
+  `).join('');
+}
+
+// NAV
+function showPage(page) {
+  document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const navMap = {dashboard:0,clubs:1,events:2,leaderboard:3,avatar:4,profile:5,notifications:6};
+  const items = document.querySelectorAll('.nav-item');
+  if(navMap[page]!==undefined) items[navMap[page]]?.classList.add('active');
+
+  if(page==='clubs') renderClubs();
+  if(page==='events') renderEvents();
+  if(page==='leaderboard') renderLeaderboard();
+  if(page==='profile') renderActivity();
+  if(page==='notifications') renderNotifications();
+}
+
+// AVATAR
+function setAvatar(el, emoji) {
+  document.querySelectorAll('.avatar-grid:first-of-type .avatar-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('avatar-display').textContent = emoji;
+}
+
+function selectOpt(el) {
+  const grid = el.parentElement;
+  grid.querySelectorAll('.avatar-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveAvatar() {
+  const name = document.getElementById('avatar-name').value;
+  alert('✅ Avatar saved! Welcome, ' + name + '!');
+}
+
+// MODAL
+function closeModal(e) {
+  if(!e || e.target===document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('show');
+  }
+}
+
+// INIT
+renderClubs();
+</script>
+</body>
+</html>
